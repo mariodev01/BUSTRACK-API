@@ -1,32 +1,28 @@
 const tripService = require("../services/tripService");
 
-const getAllTrips = async (req,res)=>{
+const getAllTrips = async (req,res,next)=>{
     try{
         const all = await tripService.allTrips();
 
-        res.json(all);
+        res.status(200).json(all);
     }catch(error){
-        res.status(404).json({
-            message: error.message
-        });
+        next(error);
     }
 };
-const getTripById = async (req,res)=>{
-    try {
+const getTripById = async (req,res,next)=>{
+    try{
         const trip = await tripService.tripById(Number(req.params.id));
 
         res.status(200).json(trip);
-    } catch(error) {
-        res.status(404).json({
-            message: error.message
-        });
+    }catch(error){
+        next(error);
     }
 };
-const createTrip = async (req,res)=>{
+const createTrip = async (req,res,next)=>{
     try{
         const {origin, destination, bus_id, status } = req.body;
 
-        if (!origin || !destination || !bus_id || !status) 
+        if(!origin || !destination || !bus_id || !status) 
         {
             return res.status(400).json({
                 error: 'Faltan campos obligatorios',
@@ -37,18 +33,15 @@ const createTrip = async (req,res)=>{
         const newTrip = await tripService.create(req.body);
 
         res.status(201).json(newTrip);
-    }catch(error) {
-        res.status(400).json({
-            message: error.message
-        });
+    }catch(error){
+        next(error);
     }
 };
-const updateTrip = async(req,res)=>{
-    try {
-
+const updateTrip = async(req,res,next)=>{
+    try{
         const {origin, destination, bus_id, status } = req.body;
 
-        if (!origin || !destination || !bus_id || !status) 
+        if(!origin || !destination || !bus_id || !status) 
         {
             return res.status(400).json({
                 error: 'Faltan campos obligatorios',
@@ -59,22 +52,17 @@ const updateTrip = async(req,res)=>{
         const updatedTrip = await tripService.update(Number(req.params.id),req.body);
 
         res.status(200).json(updatedTrip);
-    } catch (error) {
-        res.status(400).json({
-            message:error.message
-        });
+    }catch(error) {
+        next(error);
     }
 };
-const deleteTrip = async (req,res)=>{
+const deleteTrip = async (req,res,next)=>{
     try{
         const deletedTrip = await tripService.deleteTrip(Number(req.params.id));
 
         res.status(200).json(deletedTrip);
-    }catch (error) {
-        res.status(404).json
-        ({
-            message: error.message
-        });
+    }catch(error) {
+        next(error);
     }
 };
 

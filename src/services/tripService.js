@@ -30,7 +30,7 @@ const create = async (tripBody)=>{
     const existe = await br.GetById(tripBody.bus_id);
 
     const infoBus = await bs.EstadoXBus(tripBody.bus_id);
-    
+
     const infoTrip = "SELECT * FROM trips WHERE bus_id = $1 and status = 'IN_PROGRESS' ";
 
     const result2 = await db.query(infoTrip,[tripBody.bus_id]);
@@ -38,23 +38,33 @@ const create = async (tripBody)=>{
     const registro2 = result2.rowCount;
 
     if(existe <= 0){
-        throw new Error("No existe bus con ese Id");
+        const error = new Error("No existe bus con ese Id");
+        error.status = 404;
+        throw error;
     };
 
     if(infoBus.length <= 0){
-        throw new Error("El bus no tiene estatus actualmente");
-    }
+        const error = new Error("El bus no tiene estatus actualmente");
+        error.status = 400;
+        throw error;
+    };
 
     if(registro2 >=1){
-        throw new Error("Ya el autobus tiene un viaje en progeso");
-    }
+        const error = new Error("Ya el autobus tiene un viaje en progeso");
+        error.status = 400;
+        throw error;
+    };
 
-    if(infoBus.estado !== "ACTIVE"){
-        throw new Error("El autobús no está disponible para iniciar un viaje");
+    if(infoBus[0].estado !== "ACTIVE"){
+        const error = new Error("El autobús no está disponible para iniciar un viaje");
+        error.status = 400;
+        throw error;
     };
 
     if(tripBody.origin.toLowerCase() === tripBody.destination.toLowerCase()){
-        throw new Error("El origen y el destino deben ser diferentes.");
+        const error = new Error("El origen y el destino deben ser diferentes.");
+        error.status = 400;
+        throw error;
     };
 
     const res = await tr.Create(tripBody.bus_id,tripBody.origin,tripBody.destination,tripBody.departure,tripBody.arrival,tripBody.status);
@@ -67,32 +77,38 @@ const update = async (id,tripBody)=>{
         throw new Error("Request body cannot be empty.");
     };
 
-    let sql = "";
-    let valores = [];
-
     const trip = await tripById(id);
     const existe = await br.GetById(tripBody.bus_id);
 
     if(!trip){
-        throw new Error("No hay un viaje registrado con ese Id");
+        const error = new Error("No hay un viaje registrado con ese Id");
+        error.status = 404;
+        throw error;
     };
 
     if(existe <= 0){
-        throw new Error("No existe bus con ese Id");
+        const error = new Error("No existe bus con ese Id");
+        error.status = 404;
+        throw error;
     };
 
     if(tripBody.origin.toLowerCase() === tripBody.destination.toLowerCase()){
-        throw new Error("El origen y el destino deben ser diferentes.");
+        const error = new Error("El origen y el destino deben ser diferentes.");
+        error.status = 400;
+        throw error;
     };
 
     if(trip.status === "FINISHED"){
-        throw new Error("Ya el viaje tiene status terminado y no se puede modificar sus datos");
+        const error = new Error("Ya el viaje tiene status terminado y no se puede modificar sus datos");
+        error.status = 400;
+        throw error;
     };
 
     if(trip.status === "CANCELLED"){
-        throw new Error("El viaje tiene estatus cancelado y no se puede modificar sus datos");
+        const error = new Error("El viaje tiene estatus cancelado y no se puede modificar sus datos");
+        error.status = 400;
+        throw error;
     };
-
 
     const res = await tr.Update(tripBody.bus_id,tripBody.origin,tripBody.destination,tripBody.status,id);
 
