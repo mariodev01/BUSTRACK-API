@@ -6,13 +6,13 @@ const br = require('../repositories/BusRepository');
 const bs = require('../repositories/BusStatusRepository');
 
 const allTrips = async()=>{
-    const res = tr.GetAll();
+    const res = await tr.GetAll();
 
     return res || [];
 };
 
 const tripById = async (id)=>{
-    const res = tr.GetById(id);
+    const res = await tr.GetById(id);
 
     if(!res){
         const error = new Error('El viaje solicitado no existe');
@@ -25,7 +25,9 @@ const tripById = async (id)=>{
 
 const create = async (tripBody)=>{
     if(!tripBody || Object.keys(tripBody).length === 0) {
-        throw new Error("Request body cannot be empty.");
+        const error = new Error('Request body cannot be empty.');
+        error.status = 400;
+        throw error;
     };
     const existe = await br.GetById(tripBody.bus_id);
 
@@ -37,7 +39,7 @@ const create = async (tripBody)=>{
 
     const registro2 = result2.rowCount;
 
-    if(existe <= 0){
+    if(!existe){
         const error = new Error("No existe bus con ese Id");
         error.status = 404;
         throw error;
@@ -61,6 +63,19 @@ const create = async (tripBody)=>{
         throw error;
     };
 
+    if(typeof tripBody.origin !== 'string' || typeof tripBody.destination !== 'string'){
+        const error = new Error("El dato introducido en el destino o el origen no es valido, favor introducir texto");
+        error.status = 400;
+        throw error;
+    };
+
+    if(!tripBody.origin.trim().length > 0 || !tripBody.destination.trim().length > 0){
+        const error = new Error("El origen o destino del viaje no acepta valores nulos ni vacios");
+        error.status = 400;
+        throw error;
+    };  
+
+
     if(tripBody.origin.toLowerCase() === tripBody.destination.toLowerCase()){
         const error = new Error("El origen y el destino deben ser diferentes.");
         error.status = 400;
@@ -74,11 +89,27 @@ const create = async (tripBody)=>{
 
 const update = async (id,tripBody)=>{
     if(!tripBody || Object.keys(tripBody).length === 0) {
-        throw new Error("Request body cannot be empty.");
+        const error = new Error('Request body cannot be empty.');
+        error.status = 400;
+        throw error;
     };
 
     const trip = await tripById(id);
     const existe = await br.GetById(tripBody.bus_id);
+
+    const infoBus = await bs.EstadoXBus(tripBody.bus_id);
+
+    if(infoBus.length <= 0){
+        const error = new Error("El bus no tiene estatus actualmente");
+        error.status = 400;
+        throw error;
+    };
+
+    if(infoBus[0].estado !== "ACTIVE"){
+        const error = new Error("El autobús no está disponible para iniciar un viaje");
+        error.status = 400;
+        throw error;
+    };
 
     if(!trip){
         const error = new Error("No hay un viaje registrado con ese Id");
@@ -86,11 +117,24 @@ const update = async (id,tripBody)=>{
         throw error;
     };
 
-    if(existe <= 0){
+    if(!existe){
         const error = new Error("No existe bus con ese Id");
         error.status = 404;
         throw error;
     };
+
+    if(typeof tripBody.origin !== 'string' || typeof tripBody.destination !== 'string'){
+    const error = new Error("El dato introducido en el destino o el origen no es valido, favor introducir texto");
+    error.status = 400;
+    throw error;
+    };
+
+    if(!tripBody.origin.trim().length > 0 || !tripBody.destination.trim().length > 0){
+        const error = new Error("El origen o destino del viaje no acepta valores nulos ni vacios");
+        error.status = 400;
+        throw error;
+    };  
+
 
     if(tripBody.origin.toLowerCase() === tripBody.destination.toLowerCase()){
         const error = new Error("El origen y el destino deben ser diferentes.");
@@ -116,7 +160,7 @@ const update = async (id,tripBody)=>{
 };
 
 const deleteTrip = async (id)=>{
-    const res = tr.GetById(id);
+    const res = await tr.GetById(id);
 
     if(!res){
         const error = new Error('El viaje solicitado no existe');
@@ -124,7 +168,7 @@ const deleteTrip = async (id)=>{
         throw error;
     };
 
-    const res2 = tr.DeleteT(id);
+    const res2 = await tr.DeleteT(id);
 
     return res2;
 };

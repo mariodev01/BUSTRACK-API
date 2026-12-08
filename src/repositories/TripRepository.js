@@ -17,14 +17,14 @@ const GetById = async(id) => {
 };
 
 
-const Create = async(busID,origen,destino,horaLlegada,horaSalida,estado) => {
+const Create = async(busID,origen,destino,horaSalida,horaLlegada,estado) => {
 
     let sql = "";
     let valores = [];
 
     if(estado === "FINISHED"){
         sql = 'INSERT INTO trips (bus_id, origin, destination, departure_time, arrival_time, status) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *';
-        valores = [busID,origen,destino,horaLlegada,horaSalida,estado];
+        valores = [busID,origen,destino,horaSalida,horaLlegada,estado];
     }else if(estado === "CANCELLED"){
         sql = 'INSERT INTO trips (bus_id, origin, destination,status) VALUES ($1, $2, $3, $4) RETURNING *';
         valores = [busID,origen,destino,estado];
@@ -46,17 +46,14 @@ const Update = async (busID,origen,destino,estado,id)=>{
     if(estado === "IN_PROGRESS"){
         sql = "UPDATE Trips SET bus_id = $1,origin = $2,destination = $3,status = $4 WHERE id = $5 RETURNING *";
         valores = [busID,origen,destino,estado,id];
-    };
-    
-    if(estado === "FINISHED"){
+    }else if(estado === "FINISHED"){
         sql = "UPDATE Trips SET bus_id = $1,origin = $2,destination = $3,arrival_time = NOW(),status = $4 WHERE id = $5 RETURNING *";
         valores = [busID,origen,destino,estado,id];
-    };
-
-    if(estado === "CANCELLED"){
+    }else if(estado === "CANCELLED"){
         sql = "UPDATE Trips SET status = $1 WHERE id = $2 RETURNING *";
         valores = [estado,id];
     };
+    
     const res = await db.query(sql,valores);
 
     return res.rows[0];
