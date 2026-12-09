@@ -34,10 +34,16 @@ const pgErrorHandler = (err, req, res, next) => {
                 message: 'No se permiten campos vacios'
             });
         case '22P02':
+            let message = 'Formato de dato inválido en uno o más campos';
+
+            if (err.message?.includes('enum')) {
+                message = 'Valor no permitido para el campo de estado/categoría';
+            }
+
             return res.status(400).json({
                 status:400,
                 error: 'Bad Request',
-                message: 'Status invalido'
+                message
             });
 
         default:

@@ -14,6 +14,13 @@ const allTrips = async()=>{
 };
 
 const tripById = async (id)=>{
+    //const id = req.params.id;
+    if (!/^[1-9]\d*$/.test(id)) {
+        const error = new Error('El ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const res = await tr.GetById(id);
 
     if(!res){
@@ -31,6 +38,13 @@ const create = async (tripBody)=>{
         error.status = 400;
         throw error;
     };
+
+    if(!/^[1-9]\d*$/.test(tripBody.bus_id)) {
+        const error = new Error('El Bus ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const existe = await br.GetById(tripBody.bus_id);
 
     const infoBus = await bs.EstadoXBus(tripBody.bus_id);
@@ -102,7 +116,20 @@ const update = async (id,tripBody)=>{
         throw error;
     };
 
+    if(!/^[1-9]\d*$/.test(id)) {
+        const error = new Error('El ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const trip = await tripById(id);
+
+    if (!/^[1-9]\d*$/.test(tripBody.bus_id)) {
+        const error = new Error('El Bus ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const existe = await br.GetById(tripBody.bus_id);
 
     const infoBus = await bs.EstadoXBus(tripBody.bus_id);
@@ -183,6 +210,12 @@ const update = async (id,tripBody)=>{
 };
 
 const deleteTrip = async (id)=>{
+    if (!/^[1-9]\d*$/.test(id)) {
+        const error = new Error('El ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const res = await tr.GetById(id);
 
     if(!res){

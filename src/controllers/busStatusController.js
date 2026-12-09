@@ -12,7 +12,7 @@ const getStatus = async (req,res,next) =>{
 
 const getById = async(req,res,next)=>{
     try{
-        const one = await statusServices.GetStatusById(Number(req.params.id));
+        const one = await statusServices.GetStatusById(req.params.id);
 
         res.status(200).json(one);
     }catch(error) {
@@ -32,7 +32,7 @@ const createStatus = async (req,res,next) =>{
 
 const updateStatus = async (req,res,next) =>{
     try{
-        const u = await statusServices.updateStatus(Number(req.params.id),req.body);
+        const u = await statusServices.updateStatus(req.params.id,req.body);
 
         res.status(200).json(u);
     }catch(error) {
@@ -42,7 +42,7 @@ const updateStatus = async (req,res,next) =>{
 
 const deleteStatus = async (req,res,next)=>{
     try{
-        const d = await statusServices.deleteStatus(Number(req.params.id));
+        const d = await statusServices.deleteStatus(req.params.id);
 
         res.status(200).json(d);
     }catch(error) {

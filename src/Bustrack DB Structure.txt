@@ -19,61 +19,54 @@ s(id)
 BusTrack=# \d buses
                                      Table "public.buses"
   Column   |          Type          | Collation | Nullable |              Default
-
------------+------------------------+-----------+----------+---------------------------------
---
- id        | integer                |           | not null | nextval('buses_id_seq'::regclass
-)
+-----------+------------------------+-----------+----------+-----------------------------------
+ id        | integer                |           | not null | nextval('buses_id_seq'::regclass)
  placa     | character varying(100) |           | not null |
- capacity  | integer                |           |          |
- driver_id | integer                |           |          |
+ capacity  | integer                |           | not null |
+ driver_id | integer                |           | not null |
 Indexes:
     "buses_pkey" PRIMARY KEY, btree (id)
     "buses_placa_key" UNIQUE CONSTRAINT, btree (placa)
 Foreign-key constraints:
     "buses_driver_id_fkey" FOREIGN KEY (driver_id) REFERENCES drivers(id)
 Referenced by:
-    TABLE "bus_estado" CONSTRAINT "bus_estado_bus_id_fkey" FOREIGN KEY (bus_id) REFERENCES bu
-ses(id)
-    TABLE "trips" CONSTRAINT "trips_bus_id_fkey" FOREIGN KEY (bus_id) REFERENCES buses(id)
+    TABLE "bus_estado" CONSTRAINT "bus_estado_bus_id_fkey" FOREIGN KEY (bus_id) REFERENCES buses(id) ON DELETE CASCADE
+    TABLE "trips" CONSTRAINT "trips_bus_id_fkey" FOREIGN KEY (bus_id) REFERENCES buses(id) ON DELETE CASCADE
+
 
 *******----------------------------------------------------------------------------------------------******
 BusTrack=# \d bus_estado
                                           Table "public.bus_estado"
        Column       |          Type          | Collation | Nullable |                Default
-
---------------------+------------------------+-----------+----------+------------------------
-----------------
- id                 | integer                |           | not null | nextval('bus_estado_id_
-seq'::regclass)
- bus_id             | integer                |           |          |
+--------------------+------------------------+-----------+----------+----------------------------------------
+ id                 | integer                |           | not null | nextval('bus_estado_id_seq'::regclass)
+ bus_id             | integer                |           | not null |
  estado             | estado_bus             |           | not null |
  current_passengers | integer                |           |          |
  next_stop          | character varying(100) |           |          |
 Indexes:
     "bus_estado_pkey" PRIMARY KEY, btree (id)
+    "uq_bus_estado_bus_id" UNIQUE CONSTRAINT, btree (bus_id)
 Foreign-key constraints:
-    "bus_estado_bus_id_fkey" FOREIGN KEY (bus_id) REFERENCES buses(id)
+    "bus_estado_bus_id_fkey" FOREIGN KEY (bus_id) REFERENCES buses(id) ON DELETE CASCADE
 
 *******----------------------------------------------------------------------------------------------******
 BusTrack=# \d trips
                                           Table "public.trips"
      Column     |            Type             | Collation | Nullable |              Default
-
-----------------+-----------------------------+-----------+----------+-----------------------
-------------
- id             | integer                     |           | not null | nextval('trips_id_seq'
-::regclass)
- bus_id         | integer                     |           |          |
- origin         | character varying(200)      |           |          |
- destination    | character varying(200)      |           |          |
+----------------+-----------------------------+-----------+----------+-----------------------------------
+ id             | integer                     |           | not null | nextval('trips_id_seq'::regclass)
+ bus_id         | integer                     |           | not null |
+ origin         | character varying(200)      |           | not null |
+ destination    | character varying(200)      |           | not null |
  departure_time | timestamp without time zone |           |          |
  arrival_time   | timestamp without time zone |           |          |
- status         | estado_pedido               |           |          |
+ status         | estado_pedido               |           | not null |
 Indexes:
     "trips_pkey" PRIMARY KEY, btree (id)
 Foreign-key constraints:
-    "trips_bus_id_fkey" FOREIGN KEY (bus_id) REFERENCES buses(id)
+    "trips_bus_id_fkey" FOREIGN KEY (bus_id) REFERENCES buses(id) ON DELETE CASCADE
+
 
 
 

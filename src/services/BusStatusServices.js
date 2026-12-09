@@ -10,6 +10,12 @@ const GetStatus = async () =>{
 };
 
 const GetStatusById = async(id) =>{
+    if (!/^[1-9]\d*$/.test(id)) {
+        const error = new Error('El ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const res = await busEstadoRes.GetById(id);
 
     if (!res) {
@@ -27,6 +33,13 @@ const CreateStatus = async (body)=>{
         error.status = 400;
         throw error;    
     };
+
+    if(!/^[1-9]\d*$/.test(body.bus_id)) {
+        const error = new Error('El Bus ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
 
     const infoEstado = await busInfo.BusById(body.bus_id);
 
@@ -71,6 +84,12 @@ const updateStatus = async (id,body)=>{
         throw error;    
     };
 
+    if(!/^[1-9]\d*$/.test(id)) {
+        const error = new Error('El Bus ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     // Opción 1: Validando el tipo de dato de forma segura
     if (
     body.current_passengers === null ||
@@ -111,6 +130,12 @@ const updateStatus = async (id,body)=>{
 };
 
 const deleteStatus = async (id)=>{
+    if(!/^[1-9]\d*$/.test(id)) {
+        const error = new Error('El ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const busS = await busEstadoRes.GetById(id);
 
     if (!busS) {

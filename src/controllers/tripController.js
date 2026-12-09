@@ -11,7 +11,7 @@ const getAllTrips = async (req,res,next)=>{
 };
 const getTripById = async (req,res,next)=>{
     try{
-        const trip = await tripService.tripById(Number(req.params.id));
+        const trip = await tripService.tripById(req.params.id);
 
         res.status(200).json(trip);
     }catch(error){
@@ -49,7 +49,7 @@ const updateTrip = async(req,res,next)=>{
             });
         };
 
-        const updatedTrip = await tripService.update(Number(req.params.id),req.body);
+        const updatedTrip = await tripService.update(req.params.id,req.body);
 
         res.status(200).json(updatedTrip);
     }catch(error) {
@@ -58,7 +58,7 @@ const updateTrip = async(req,res,next)=>{
 };
 const deleteTrip = async (req,res,next)=>{
     try{
-        const deletedTrip = await tripService.deleteTrip(Number(req.params.id));
+        const deletedTrip = await tripService.deleteTrip(req.params.id);
 
         res.status(200).json(deletedTrip);
     }catch(error) {

@@ -12,7 +12,7 @@ const getDrivers = async (req,res,next) =>{
 
 const getDriverById = async (req,res,next) =>{
     try {
-        const driver2 = await ServiceDriver.getDriverById(Number(req.params.id));
+        const driver2 = await ServiceDriver.getDriverById(req.params.id);
 
         res.status(200).json(driver2);
     } catch (error) {
@@ -32,7 +32,7 @@ const createDriver = async (req,res,next)=>{
 
 const updateDriver = async (req,res,next)=>{
     try {
-        const update = await ServiceDriver.Update(Number(req.params.id),req.body);
+        const update = await ServiceDriver.Update(req.params.id,req.body);
 
         res.status(200).json(update);
     } catch (error) {
@@ -42,7 +42,7 @@ const updateDriver = async (req,res,next)=>{
 
 const deleteDriver = async (req,res,next)=>{
     try {
-        const driver = await ServiceDriver.Delete(Number(req.params.id));
+        const driver = await ServiceDriver.Delete(req.params.id);
 
         res.status(200).json(driver);
     } catch (error) {

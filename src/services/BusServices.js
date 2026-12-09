@@ -8,6 +8,13 @@ const AllBuses = async () =>{
 };
 
 const BusById = async (id) =>{
+    
+    if (!/^[1-9]\d*$/.test(id)) {
+        const error = new Error('El ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const res = await br.GetById(id);
     
     if (!res) {
@@ -62,6 +69,12 @@ const Update = async (id,BusBody) => {
         throw error;
     };
 
+    if (!/^[1-9]\d*$/.test(id)) {
+        const error = new Error('El ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const NumCapacidad = Number(BusBody.capacity);
 
 
@@ -101,6 +114,12 @@ const Update = async (id,BusBody) => {
 };
 
 const DeleteBus = async (id)=>{
+    if (!/^[1-9]\d*$/.test(id)) {
+        const error = new Error('El ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const bus = await br.GetById(id);
     
     if (!bus) {
@@ -114,6 +133,12 @@ const DeleteBus = async (id)=>{
 };
 
 const busByDriverId = async (id)=>{
+    if (!/^[1-9]\d*$/.test(id)) {
+        const error = new Error('El ID debe ser un número entero positivo');
+        error.status = 400;
+        throw error;
+    };
+
     const driver = await dr.GetById(id);
     const buses = await br.GetBusDrivers(id);
     

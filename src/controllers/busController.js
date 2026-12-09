@@ -12,7 +12,7 @@ const getBuses = async (req,res,next) =>{
 
 const getBusById = async(req,res,next) =>{
     try {
-        const bus = await BusService.BusById(Number(req.params.id));
+        const bus = await BusService.BusById(req.params.id);
         res.status(200).json(bus);
     }catch (error) {
         next(error);
@@ -30,7 +30,7 @@ const createBus = async (req,res,next)=>{
 
 const updateBus = async (req,res,next)=>{
     try {
-        const update = await BusService.Update(Number(req.params.id),req.body);
+        const update = await BusService.Update(req.params.id,req.body);
 
         res.status(200).json(update);
     }catch (error) {
@@ -40,7 +40,7 @@ const updateBus = async (req,res,next)=>{
 
 const deleteBus = async(req,res,next)=>{
     try {
-        const bus =  await BusService.DeleteBus(Number(req.params.id));
+        const bus =  await BusService.DeleteBus(req.params.id);
 
         res.status(200).json(bus);
     }catch (error) {
@@ -50,7 +50,7 @@ const deleteBus = async(req,res,next)=>{
 
 const busXDriver = async (req,res,next) =>{
     try{
-        const buses = await BusService.busByDriverId(Number(req.params.id));
+        const buses = await BusService.busByDriverId(req.params.id);
 
         res.status(200).json(buses);
     }catch (error) {
