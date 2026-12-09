@@ -26,6 +26,8 @@ const Create = async (BusBody)=>{
         throw error;
     };
 
+    const NumCapacidad = Number(BusBody.capacity);
+
     if(
     BusBody.capacity === null ||
     BusBody.capacity === undefined ||
@@ -36,19 +38,19 @@ const Create = async (BusBody)=>{
         throw error;
     }
 
-    if(!Number.isFinite(Number(BusBody.capacity))){
+    if(!Number.isFinite(NumCapacidad)){
         const error = new Error('El valor ingresado no es un numero');
         error.status = 400;
         throw error;
     };
 
-    if(BusBody.capacity <= 0){
+    if(NumCapacidad <= 0){
         const error = new Error('La capacidad del bus debe ser mayor a cero');
         error.status = 400;
         throw error;
     };
 
-    const res = await br.Create(BusBody.plate,BusBody.capacity,BusBody.driverId);
+    const res = await br.Create(BusBody.plate,NumCapacidad,BusBody.driverId);
 
     return res;
 };
@@ -60,6 +62,9 @@ const Update = async (id,BusBody) => {
         throw error;
     };
 
+    const NumCapacidad = Number(BusBody.capacity);
+
+
     if(
     BusBody.capacity === null ||
     BusBody.capacity === undefined ||
@@ -70,13 +75,13 @@ const Update = async (id,BusBody) => {
         throw error;
     }
 
-    if(!Number.isFinite(Number(BusBody.capacity))){
+    if(!Number.isFinite(NumCapacidad)){
         const error = new Error('El valor ingresado no es un numero');
         error.status = 400;
         throw error;
     };
 
-    if(BusBody.capacity <= 0){
+    if(NumCapacidad <= 0){
         const error = new Error('La capacidad del bus debe ser mayor a cero');
         error.status = 400
         throw error;
@@ -90,7 +95,7 @@ const Update = async (id,BusBody) => {
         throw error;
     };
 
-    const res2 = await br.Update(BusBody.plate,BusBody.capacity,BusBody.driverId, id);
+    const res2 = await br.Update(BusBody.plate,NumCapacidad,BusBody.driverId, id);
 
     return res2;
 };

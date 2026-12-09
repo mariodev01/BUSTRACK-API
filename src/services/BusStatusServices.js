@@ -1,6 +1,9 @@
 const busInfo = require("../services/BusServices");
 const busEstadoRes = require("../repositories/BusStatusRepository");
 
+//Auxiliar
+const EstadosValidos = ['ACTIVE','INACTIVE','MAINTENANCE'];
+
 const GetStatus = async () =>{
     const res = await busEstadoRes.GetAll();
     return res || [];
@@ -50,6 +53,12 @@ const CreateStatus = async (body)=>{
         throw error;
     };
 
+    if(!EstadosValidos.includes(body.status)){
+        const error = new Error('Estado ingresado no es valido, solo estan permitido los siguientes estados: ACTIVE,INACTIVE,MAINTENANCE');
+        error.status = 400;
+        throw error;
+    };
+
     const res = await busEstadoRes.Create(body.bus_id,body.status,body.current_passengers,body.next_stop);
 
     return res
@@ -86,6 +95,12 @@ const updateStatus = async (id,body)=>{
 
     if(Number(body.current_passengers) > infoEstado.capacity){
         const error = new Error('La cantidad de pasajeros supera la capacidad del autobús');
+        error.status = 400;
+        throw error;
+    };
+
+    if(!EstadosValidos.includes(body.status)){
+        const error = new Error('Estado ingresado no es valido, solo estan permitido los siguientes estados: ACTIVE,INACTIVE,MAINTENANCE');
         error.status = 400;
         throw error;
     };

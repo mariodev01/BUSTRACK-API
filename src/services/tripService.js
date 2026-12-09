@@ -5,6 +5,8 @@ const tr = require("../repositories/TripRepository");
 const br = require('../repositories/BusRepository');
 const bs = require('../repositories/BusStatusRepository');
 
+const estadosValidos = ['IN_PROGRESS','CANCELLED','FINISHED'];
+
 const allTrips = async()=>{
     const res = await tr.GetAll();
 
@@ -82,6 +84,12 @@ const create = async (tripBody)=>{
         throw error;
     };
 
+    if(!estadosValidos.includes(tripBody.status)){
+        const error = new Error("Estado ingresado no es valido, solo estan permitidos los siguientes estados: IN_PROGRESS,CANCELLED,FINISHED");
+        error.status = 400;
+        throw error;
+    };
+
     const res = await tr.Create(tripBody.bus_id,tripBody.origin,tripBody.destination,tripBody.departure,tripBody.arrival,tripBody.status);
 
     return res;
@@ -99,17 +107,11 @@ const update = async (id,tripBody)=>{
 
     const infoBus = await bs.EstadoXBus(tripBody.bus_id);
 
-    if(infoBus.length <= 0){
-        const error = new Error("El bus no tiene estatus actualmente");
-        error.status = 400;
-        throw error;
-    };
+    const infoTrip = "SELECT * FROM trips WHERE bus_id = $1 and status = 'IN_PROGRESS' ";
 
-    if(infoBus[0].estado !== "ACTIVE"){
-        const error = new Error("El autobús no está disponible para iniciar un viaje");
-        error.status = 400;
-        throw error;
-    };
+    const result2 = await db.query(infoTrip,[tripBody.bus_id]);
+
+    const registro2 = result2.rowCount;
 
     if(!trip){
         const error = new Error("No hay un viaje registrado con ese Id");
@@ -123,10 +125,28 @@ const update = async (id,tripBody)=>{
         throw error;
     };
 
+    if(infoBus.length <= 0){
+        const error = new Error("El bus no tiene estatus actualmente");
+        error.status = 400;
+        throw error;
+    };
+
+    if(infoBus[0].estado !== "ACTIVE"){
+        const error = new Error("El autobús no está disponible para iniciar un viaje");
+        error.status = 400;
+        throw error;
+    };
+
+    if(registro2 >=1){
+        const error = new Error("Ya el autobus tiene un viaje en progeso");
+        error.status = 400;
+        throw error;
+    };
+
     if(typeof tripBody.origin !== 'string' || typeof tripBody.destination !== 'string'){
-    const error = new Error("El dato introducido en el destino o el origen no es valido, favor introducir texto");
-    error.status = 400;
-    throw error;
+        const error = new Error("El dato introducido en el destino o el origen no es valido, favor introducir texto");
+        error.status = 400;
+        throw error;
     };
 
     if(!tripBody.origin.trim().length > 0 || !tripBody.destination.trim().length > 0){
@@ -134,7 +154,6 @@ const update = async (id,tripBody)=>{
         error.status = 400;
         throw error;
     };  
-
 
     if(tripBody.origin.toLowerCase() === tripBody.destination.toLowerCase()){
         const error = new Error("El origen y el destino deben ser diferentes.");
@@ -146,10 +165,14 @@ const update = async (id,tripBody)=>{
         const error = new Error("Ya el viaje tiene status terminado y no se puede modificar sus datos");
         error.status = 400;
         throw error;
+    }else if(trip.status === "CANCELLED"){
+        const error = new Error("El viaje tiene estatus cancelado y no se puede modificar sus datos");
+        error.status = 400;
+        throw error;
     };
 
-    if(trip.status === "CANCELLED"){
-        const error = new Error("El viaje tiene estatus cancelado y no se puede modificar sus datos");
+    if(!estadosValidos.includes(tripBody.status)){
+        const error = new Error("Estado ingresado no es valido, solo estan permitidos los siguientes estados: IN_PROGRESS,CANCELLED,FINISHED");
         error.status = 400;
         throw error;
     };
